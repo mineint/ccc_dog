@@ -1,0 +1,45 @@
+# Copyright (c) 2024-2025 Ziqi Fan
+# SPDX-License-Identifier: Apache-2.0
+
+mdog:
+  # 控制基础时基。策略推理频率 = 1 / (dt * decimation)。
+  dt: 0.005
+  decimation: 4
+  # fixed_kp / fixed_kd 常用于非 RL 模式下的基础位置控制，或作为某些状态机动作的默认增益。
+  fixed_kp: [80.0, 80.0, 80.0,
+             80.0, 80.0, 80.0,
+             80.0, 80.0, 80.0,
+             80.0, 80.0, 80.0]
+  fixed_kd: [3.0, 3.0, 3.0,
+             3.0, 3.0, 3.0,
+             3.0, 3.0, 3.0,
+             3.0, 3.0, 3.0]
+  num_of_dofs: 12
+  wheel_indices: []
+  # 真机安全相关限制。策略输出的力矩如果太大，后续保护逻辑应基于这里做裁剪或告警。
+  torque_limits: [16, 16, 16,
+                  16, 16, 16,
+                  16, 16, 16,
+                  16, 16, 16]
+  # 站立默认位姿。策略输出通常是在这个默认位姿附近做相对偏移。
+  default_dof_pos: [ 0.10, 0.80, -1.50,
+                    -0.10, 0.80, -1.50,
+                     0.10, 1.00, -1.50,
+                    -0.10, 1.00, -1.50]
+  # mdog 在整个工程中的标准关节顺序。
+  # 这份顺序必须与：
+  # 1. policy/mdog/himloco/config.yaml
+  # 2. rl_real_mdog.cpp 中的状态/命令重排
+  # 3. 训练时使用的关节顺序
+  # 完全一致，不能随意改动。
+  joint_names: ["LF-hip-joint", "LF-knee-joint", "LF-ankle-joint",
+                "RF-hip-joint", "RF-knee-joint", "RF-ankle-joint",
+                "LB-hip-joint", "LB-knee-joint", "LB-ankle-joint",
+                "RB-hip-joint", "RB-knee-joint", "RB-ankle-joint"]
+  joint_controller_names: ["LF_hip_controller", "LF_knee_controller", "LF_ankle_controller",
+                           "RF_hip_controller", "RF_knee_controller", "RF_ankle_controller",
+                           "LB_hip_controller", "LB_knee_controller", "LB_ankle_controller",
+                           "RB_hip_controller", "RB_knee_controller", "RB_ankle_controller"]
+  # 这里的 joint_mapping 表示“rl_sar 内部关节顺序 -> 机器人标准关节顺序”的映射。
+  # 当前是单位映射，说明内部顺序已经与标准顺序一致。
+  joint_mapping: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]

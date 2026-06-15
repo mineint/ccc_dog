@@ -1,0 +1,45 @@
+# Copyright (c) 2024-2025 Ziqi Fan
+# SPDX-License-Identifier: Apache-2.0
+
+hdog:
+  # 控制基础时基。策略推理频率 = 1 / (dt * decimation)。
+  dt: 0.005
+  decimation: 4
+  # fixed_kp / fixed_kd 常用于非 RL 模式下的基础位置控制，或作为某些状态机动作的默认增益。
+  fixed_kp: [80.0, 80.0, 80.0,
+             80.0, 80.0, 80.0,
+             80.0, 80.0, 80.0,
+             80.0, 80.0, 80.0]
+  fixed_kd: [3.0, 3.0, 3.0,
+             3.0, 3.0, 3.0,
+             3.0, 3.0, 3.0,
+             3.0, 3.0, 3.0]
+  num_of_dofs: 12
+  wheel_indices: []
+  # 真机安全相关限制。策略输出的力矩如果太大，后续保护逻辑应基于这里做裁剪或告警。
+  torque_limits: [16, 16, 16,
+                  16, 16, 16,
+                  16, 16, 16,
+                  16, 16, 16]
+  # 站立默认位姿。策略输出通常是在这个默认位姿附近做相对偏移。
+  default_dof_pos: [ 0.10, 0.80, -1.50,
+                    -0.10, 0.80, -1.50,
+                     0.10, 1.00, -1.50,
+                    -0.10, 1.00, -1.50]
+  # hdog 在整个工程中的标准关节顺序。
+  # 这份顺序必须与：
+  # 1. policy/hdog/himloco/config.yaml
+  # 2. rl_real_hdog.cpp 中的状态/命令重排
+  # 3. 训练时使用的关节顺序
+  # 完全一致，不能随意改动。
+  joint_names: ["FL_hip_joint", "FL_thigh_joint", "FL_calf_joint",
+                "FR_hip_joint", "FR_thigh_joint", "FR_calf_joint",
+                "RL_hip_joint", "RL_thigh_joint", "RL_calf_joint",
+                "RR_hip_joint", "RR_thigh_joint", "RR_calf_joint"]
+  joint_controller_names: ["FL_hip_controller", "FL_thigh_controller", "FL_calf_controller",
+                           "FR_hip_controller", "FR_thigh_controller", "FR_calf_controller",
+                           "RL_hip_controller", "RL_thigh_controller", "RL_calf_controller",
+                           "RR_hip_controller", "RR_thigh_controller", "RR_calf_controller"]
+  # 这里的 joint_mapping 表示“rl_sar 内部关节顺序 -> 机器人标准关节顺序”的映射。
+  # 当前是单位映射，说明内部顺序已经与标准顺序一致。
+  joint_mapping: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]

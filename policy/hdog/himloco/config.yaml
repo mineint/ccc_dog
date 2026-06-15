@@ -1,0 +1,66 @@
+# Copyright (c) 2024-2025 Ziqi Fan
+# SPDX-License-Identifier: Apache-2.0
+
+hdog/himloco:
+  model_name: "policy30.pt"
+  # 当前策略的单帧观测维度。若修改 observations 列表或单项维度，这里也要同步检查。
+  num_observations: 45
+  # 观测顺序必须与训练导出模型时完全一致；顺序错了通常不会报错，但策略行为会直接异常。
+  observations: ["commands", "ang_vel", "gravity_vec", "dof_pos", "dof_vel", "actions"]
+  observations_history: [0, 1, 2, 3, 4, 5]  # 0 表示最新一帧观测
+  observations_history_priority: "time"  # "time" 表示按时间拼接，"term" 表示按观测项拼接
+  # clip_obs / clip_actions_* 用于限制输入输出范围，避免异常值直接冲击策略或执行器。
+  clip_obs: 100.0
+  clip_actions_lower: [-100, -100, -100,
+                       -100, -100, -100,
+                       -100, -100, -100,
+                       -100, -100, -100]
+  clip_actions_upper: [100, 100, 100,
+                       100, 100, 100,
+                       100, 100, 100,
+                       100, 100, 100]
+  rl_kp: [20, 20, 20,
+          20, 20, 20,
+          20, 20, 20,
+          20, 20, 20]
+  rl_kd: [0.5, 0.5, 0.5,
+          0.5, 0.5, 0.5,
+          0.5, 0.5, 0.5,
+          0.5, 0.5, 0.5]
+  fixed_kp: [60, 60, 60,
+             60, 60, 60,
+             60, 60, 60,
+             60, 60, 60]
+  fixed_kd: [5, 5, 5,
+             5, 5, 5,
+             5, 5, 5,
+             5, 5, 5]
+  num_of_dofs: 12
+  # action_scale 把模型输出的归一化动作映射到实际关节目标偏移大小。
+  action_scale: [0.25, 0.25, 0.25,
+                 0.25, 0.25, 0.25,
+                 0.25, 0.25, 0.25,
+                 0.25, 0.25, 0.25]
+  wheel_indices: []
+  # 各观测项缩放系数，应与训练时使用的归一化方式一致。
+  lin_vel_scale: 2.0
+  ang_vel_scale: 0.25
+  dof_pos_scale: 1.0
+  dof_vel_scale: 0.05
+  commands_scale: [2.0, 2.0, 0.25]
+  # 这里的力矩限制一般比 base.yaml 更保守，更多体现策略部署阶段的安全边界。
+  torque_limits: [16.0, 16.0, 16.0,
+                  16.0, 16.0, 16.0,
+                  16.0, 16.0, 16.0,
+                  16.0, 16.0, 16.0]
+  # 策略参考站姿。策略动作通常是在这个姿态附近做增量控制。
+  default_dof_pos: [ 0.10, 0.80, -1.50,
+                    -0.10, 0.80, -1.50,
+                     0.10, 1.00, -1.50,
+                    -0.10, 1.00, -1.50]
+  # 关节顺序不要改，必须与：
+  # 1. policy/hdog/base.yaml
+  # 2. rl_real_hdog.cpp 中的 obs / action 顺序
+  # 3. 导出 policy10.pt / onnx 时的训练顺序
+  # 保持一致。
+  joint_mapping: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
